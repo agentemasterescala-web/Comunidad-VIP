@@ -85,10 +85,38 @@ def auto_discover():
             variante = m.group(3) or (f"C{m.group(4)}" if m.group(4) else None)
             cands.append((label, variante, pid, ini, fin, tipo, os.path.join(dirpath, d)))
     meses_con_variante = {c[0] for c in cands if c[1]}
+    # Cortes acumulados (-C<DD>) del MISMO mes: el corte -C25 ya incluye lo del
+    # -C18 (es "acumulado día 1 al DD"), así que sumarlos DUPLICA las ventas.
+    # Nos quedamos SOLO con el corte más reciente (mayor DD) y descartamos los
+    # anteriores. (Las quincenas -Q1/-Q2 NO son acumulativas: son mitades
+    # distintas y SÍ se suman al mes; por eso este descarte aplica únicamente a
+    # los cortes -C.) Así da igual si dejan la carpeta vieja: nunca duplica.
+    def _es_corte(q):
+        return bool(q) and q.startswith("C")
+    def _corte_dd(q):
+        try:
+            return int(q[1:])
+        except (TypeError, ValueError):
+            return -1
+    max_corte = {}               # label -> mayor DD visto en un corte -C
+    cortes_por_mes = defaultdict(list)
+    for label, q, *_ in cands:
+        if _es_corte(q):
+            dd = _corte_dd(q)
+            cortes_por_mes[label].append(dd)
+            if dd > max_corte.get(label, -1):
+                max_corte[label] = dd
+    for label, dds in cortes_por_mes.items():
+        if len(dds) > 1:
+            print(f"  ⚠ {label}: hay {len(dds)} cortes -C del mismo mes "
+                  f"(días {sorted(dds)}). Son acumulados, no se suman: se usa "
+                  f"solo el más reciente (C{max_corte[label]}).")
     vistos = set()
     for label, q, pid, ini, fin, tipo, ruta in cands:
         if q is None and label in meses_con_variante:
-            continue   # hay quincenas para ese mes → ignorar el mensual
+            continue   # hay quincenas/cortes para ese mes → ignorar el mensual
+        if _es_corte(q) and _corte_dd(q) != max_corte.get(label):
+            continue   # corte -C antiguo del mismo mes → descartar (no duplicar)
         clave = (label, q) if q else label
         if clave in vistos:
             continue
