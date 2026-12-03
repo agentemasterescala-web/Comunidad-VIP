@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""concurso_compute.py — Ranking del "Reto Más Ventas VIP".
+"""concurso_compute.py — Ranking del "Master Escala Games".
 
 Calcula el ranking de vendedores de la comunidad VIP por ÓRDENES ENTREGADAS
 (desempate: menor % de devolución = devueltas ÷ movilizadas, del reporte de
@@ -44,7 +44,7 @@ _UUID_NS = uuid.UUID("a3f1c2d4-5e6f-4a7b-8c9d-0e1f2a3b4c5d")
 
 def _config_por_defecto():
     return {
-        "nombre": "Reto Más Ventas VIP",
+        "nombre": "Master Escala Games",
         "subtitulo": "Iván Caicedo premia tus ventas",
         "modo": "demo",                       # "demo" | "real"
         "inicio": "2026-10-01",               # ventana real del concurso

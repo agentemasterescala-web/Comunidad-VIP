@@ -31,7 +31,7 @@ fi
 /usr/bin/python3 refrescar_contactos_ghl.py > /dev/null 2>&1 || exit 1
 /usr/bin/python3 reclasificar.py > /dev/null 2>&1 || exit 1
 /usr/bin/python3 generar_dashboard.py > /dev/null 2>&1 || exit 1
-# Ranking del concurso "Reto Más Ventas VIP" (no-fatal: no debe tumbar el dash).
+# Ranking del concurso "Master Escala Games" (no-fatal: no debe tumbar el dash).
 /usr/bin/python3 concurso_compute.py > /dev/null 2>&1 || true
 # Seguimiento del "Reto Máster Escala" (estudiantes). También no-fatal.
 /usr/bin/python3 reto_estudiantes_compute.py > /dev/null 2>&1 || true
