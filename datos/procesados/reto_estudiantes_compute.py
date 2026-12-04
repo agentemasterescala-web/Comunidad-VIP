@@ -155,13 +155,20 @@ def main():
     scope_set = set(scope_ids)
     reto_presentes = [pid for pid in reto_periodos if pid in periodos]
 
-    # ventas por email → {periodo: (entregados, devoluciones)}
+    # ventas por email → {periodo: [entregados, devoluciones, movilizadas]}.
+    # ventas_periodos.json trae UNA fila por (email, país); un mismo correo de
+    # tienda que vende en varios países aparece en varias filas del mismo periodo
+    # y hay que SUMARLAS, no sobrescribirlas (antes el último país pisaba al
+    # anterior y subcontaba a todo vendedor multi-país). Mismo fix que en
+    # concurso_compute.py.
     por_email, nombre_email = {}, {}
     for v in pdata.get("ventas_por_periodo", []):
         if v["periodo"] not in scope_set:
             continue
-        por_email.setdefault(v["email"], {})[v["periodo"]] = (
-            v.get("entregados", 0), v.get("devoluciones", 0), v.get("movilizadas", 0))
+        slot = por_email.setdefault(v["email"], {}).setdefault(v["periodo"], [0, 0, 0])
+        slot[0] += v.get("entregados", 0)
+        slot[1] += v.get("devoluciones", 0)
+        slot[2] += v.get("movilizadas", 0)
         if v.get("nombre") and v["email"] not in nombre_email:
             nombre_email[v["email"]] = v["nombre"]
 
