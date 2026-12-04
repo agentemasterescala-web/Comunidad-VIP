@@ -175,13 +175,20 @@ def main():
     scope = periodos_en_scope(cfg, periodos)
     scope_ids = {p["id"] for p in scope}
 
-    # ventas por email → {periodo: (entregados, devoluciones)}
+    # ventas por email → {periodo: [entregados, devoluciones, movilizadas]}.
+    # OJO: ventas_periodos.json trae UNA fila por (email, país). Un mismo correo
+    # de tienda que vende en varios países (p.ej. Colombia + Guatemala) aparece en
+    # varias filas del mismo periodo → hay que SUMARLAS, no sobrescribirlas. Antes
+    # se asignaba (=) y el último país pisaba al anterior, subcontando a todo
+    # vendedor multi-país (así Marlon pasó de ~4.100 a 221 entregadas).
     por_email, nombre_email = {}, {}
     for v in pdata.get("ventas_por_periodo", []):
         if v["periodo"] not in scope_ids:
             continue
-        por_email.setdefault(v["email"], {})[v["periodo"]] = (
-            v.get("entregados", 0), v.get("devoluciones", 0), v.get("movilizadas", 0))
+        slot = por_email.setdefault(v["email"], {}).setdefault(v["periodo"], [0, 0, 0])
+        slot[0] += v.get("entregados", 0)
+        slot[1] += v.get("devoluciones", 0)
+        slot[2] += v.get("movilizadas", 0)
         if v.get("nombre") and v["email"] not in nombre_email:
             nombre_email[v["email"]] = v["nombre"]
 
